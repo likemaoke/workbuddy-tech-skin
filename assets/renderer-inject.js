@@ -36,10 +36,21 @@
 
   function detectShell() {
     const html = document.documentElement;
-    if (html.classList.contains("vscode-dark")) return "dark";
-    if (html.classList.contains("vscode-light")) return "light";
-    if (html.classList.contains("vscode-high-contrast")) return "dark";
-    if (html.classList.contains("vscode-high-contrast-light")) return "light";
+    const body = document.body;
+    const has = (tok) => html.classList.contains(tok) || !!(body && body.classList.contains(tok));
+    if (has("vscode-high-contrast-light")) return "light";
+    if (has("vscode-high-contrast")) return "dark";
+    if (has("vscode-dark")) return "dark";
+    if (has("vscode-light")) return "light";
+    const kind = (
+      (html.getAttribute && html.getAttribute("data-vscode-theme-kind"))
+      || (body && body.getAttribute && body.getAttribute("data-vscode-theme-kind"))
+      || ""
+    ).toLowerCase();
+    if (kind.includes("high-contrast-light")) return "light";
+    if (kind.includes("high-contrast")) return "dark";
+    if (kind.includes("dark")) return "dark";
+    if (kind.includes("light")) return "light";
     if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
     return "light";
   }
@@ -84,15 +95,10 @@
     return shell;
   }
 
-  function detachSchemeListener() {
+  function detachWatches() {
     const api = window.__workbuddyTechSkin;
-    if (api && api._mql && api._handler) {
-      try {
-        if (api._mql.removeEventListener) api._mql.removeEventListener("change", api._handler);
-        else if (api._mql.removeListener) api._mql.removeListener(api._handler);
-      } catch (_) { /* noop */ }
-    }
-    if (api) { api._mql = null; api._handler = null; api._cfg = null; }
+    if (api && api._mo) { try { api._mo.disconnect(); } catch (_) { /* noop */ } api._mo = null; }
+    if (api) { api._cfg = null; }
   }
 
   function clearOwnedInlineVars(html) {
@@ -106,7 +112,7 @@
 
   function removeSkin() {
     const html = document.documentElement;
-    detachSchemeListener();
+    detachWatches();
     html.classList.remove(NAMESPACE);
     html.classList.remove(LEGACY_NAMESPACE);
     DATA_ATTRS.forEach((attr) => html.removeAttribute(attr));
@@ -148,18 +154,19 @@
 
     const shell = applyShell(html, config);
 
-    if (config.appearance === "auto" && window.matchMedia) {
-      const mql = window.matchMedia("(prefers-color-scheme: dark)");
-      const handler = () => {
-        if (window.__workbuddyTechSkin && window.__workbuddyTechSkin._cfg) {
-          applyShell(document.documentElement, window.__workbuddyTechSkin._cfg);
-        }
-      };
-      api._mql = mql;
-      api._handler = handler;
-      if (mql.addEventListener) mql.addEventListener("change", handler);
-      else if (mql.addListener) mql.addListener(handler);
-    }
+    // The app signals its theme via classes (vscode-dark / vscode-light) and the
+    // body attribute data-vscode-theme-kind. Toggling these does NOT fire the OS
+    // prefers-color-scheme event, so watch the DOM directly and re-resolve the
+    // shell. The want/have check keeps this loop-free: our own mutations never
+    // change the theme signal, so a no-op follow-up callback settles immediately.
+    const mo = new MutationObserver(() => {
+      const cfg = api._cfg;
+      if (!cfg || cfg.appearance !== "auto") return;
+      if (resolveShell(cfg) !== html.getAttribute("data-wb-shell")) applyShell(html, cfg);
+    });
+    mo.observe(html, { attributes: true });
+    if (document.body) mo.observe(document.body, { attributes: true });
+    api._mo = mo;
 
     return {
       installed: true,
@@ -176,7 +183,17 @@
     return document.documentElement.classList.contains(NAMESPACE);
   }
 
-  window.__workbuddyTechSkin = { installSkin, removeSkin, isInstalled, _cfg: null, _mql: null, _handler: null };
+  // Keep a STABLE api object across re-injections. The wrapper re-runs this IIFE
+  // on every apply; if we replaced the object each time, the previous apply's
+  // MutationObserver (stored on the old object's _mo) would be orphaned — still
+  // observing the DOM, unreachable by removeSkin — and keep re-applying the
+  // previous theme's palette on every mutation (e.g. pink -> dark silently
+  // rendering the prior theme). A stable object keeps _mo/_cfg reachable so
+  // removeSkin() always disconnects the previous observer.
+  if (!window.__workbuddyTechSkin) window.__workbuddyTechSkin = { _cfg: null, _mo: null };
+  window.__workbuddyTechSkin.installSkin = installSkin;
+  window.__workbuddyTechSkin.removeSkin = removeSkin;
+  window.__workbuddyTechSkin.isInstalled = isInstalled;
 
   // If a pending config is present on the window, apply it immediately.
   if (window.__workbuddyTechSkinPendingConfig) {
@@ -185,5 +202,6 @@
     } catch (error) {
       console.error("[workbuddy-tech-skin] pending install failed:", error);
     }
+    window.__workbuddyTechSkinPendingConfig = null;
   }
 })();
