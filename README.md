@@ -15,6 +15,22 @@ _A multi-theme skin engine for the WorkBuddy desktop app — one CDP injector, m
 > 本项目由原 `workbuddy-tech-skin` 与 `workbuddy-dream-skin` 合并而来，以 tech-skin 代码为基底。
 > 旧的 `workbuddy-dream-skin` 已被本引擎取代，可不再使用。
 
+## 效果预览 / Preview
+
+> 截图为真实 WorkBuddy 窗口；左侧对话列表已做模糊处理以保护隐私。
+
+**tech-robot**（科技蓝 × 机器人）
+
+| 浅色 Light | 深色 Dark |
+|:---:|:---:|
+| ![tech-robot 浅色](docs/images/tech-light.png) | ![tech-robot 深色](docs/images/tech-dark.png) |
+
+**pink-rose-character**（粉系玫瑰人物）
+
+| 浅色 Light | 深色 Dark |
+|:---:|:---:|
+| ![pink-rose-character 浅色](docs/images/pink-light.png) | ![pink-rose-character 深色](docs/images/pink-dark.png) |
+
 ## 安装 / Installation
 
 **前置**：macOS、已安装 WorkBuddy、Node.js ≥ 20（脚本也会自动使用 WorkBuddy 自带 node）、`git`。
@@ -100,8 +116,7 @@ WorkBuddy 是 Electron + Monaco，读取环境变量 `WORKBUDDY_REMOTE_DEBUGGING
 WorkBuddy-Tech-Skin/
 ├── assets/
 │   ├── workbuddy-tech-skin.css   # 唯一结构样式表（var 驱动，不含调色板）
-│   ├── renderer-inject.js        # 渲染进程：把 theme.json 数据写成 CSS 变量
-│   └── theme.json                # 默认/示例配置（tech-robot）
+│   └── renderer-inject.js        # 渲染进程：把 theme.json 数据写成 CSS 变量
 ├── presets/
 │   ├── tech-robot/               # 主题 = theme.json + background.png
 │   └── pink-rose-character/

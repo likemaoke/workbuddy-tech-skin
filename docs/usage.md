@@ -1,5 +1,21 @@
 # 使用说明
 
+## 效果预览 / Preview
+
+> 截图为真实窗口；左侧对话列表已模糊处理以保护隐私。
+
+**tech-robot**
+
+| 浅色 Light | 深色 Dark |
+|:---:|:---:|
+| ![tech-robot 浅色](images/tech-light.png) | ![tech-robot 深色](images/tech-dark.png) |
+
+**pink-rose-character**
+
+| 浅色 Light | 深色 Dark |
+|:---:|:---:|
+| ![pink-rose-character 浅色](images/pink-light.png) | ![pink-rose-character 深色](images/pink-dark.png) |
+
 ## 一键启动并应用主题
 
 ```bash
