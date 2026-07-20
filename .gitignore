@@ -1,0 +1,5 @@
+node_modules/
+.DS_Store
+*.log
+# install fallback shortcuts (when ~/Desktop is not writable); templates live in macos/
+/*.command

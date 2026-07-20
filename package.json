@@ -1,0 +1,29 @@
+{
+  "name": "workbuddy-tech-skin",
+  "version": "2.0.0",
+  "description": "WorkBuddy multi-theme skin engine — one CDP injector rendering many data-driven themes (tech-robot, pink-rose-character, ...).",
+  "type": "module",
+  "main": "scripts/injector.mjs",
+  "scripts": {
+    "setup": "chmod +x scripts/*.sh",
+    "apply": "node scripts/injector.mjs --theme-dir presets/tech-robot",
+    "apply:tech": "node scripts/injector.mjs --theme-dir presets/tech-robot",
+    "apply:dream": "node scripts/injector.mjs --theme-dir presets/pink-rose-character",
+    "restore": "node scripts/injector.mjs --remove",
+    "install-skin": "./scripts/install-workbuddy-skin.sh"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "workbuddy",
+    "theme",
+    "skin",
+    "cdp",
+    "electron"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "ws": "^8.18.3"
+  }
+}

@@ -1,0 +1,596 @@
+/* WorkBuddy Tech Skin — unified multi-theme engine (v2)
+ * Structure + tokens only. The palette is NOT defined here: renderer-inject.js
+ * writes --wb-* custom properties from the active theme's theme.json, so this
+ * single stylesheet renders every theme. The :root / [data-wb-shell="dark"]
+ * blocks below hold the tech-robot palette purely as a safe fallback (used
+ * only if injection has not yet run); injection overrides them inline.
+ * Decoration layers (wallpaper / scrim / overlay) are pointer-events:none. */
+
+/* ============================================================
+   1. Tokens + light fallback palette
+   ============================================================ */
+
+:root.workbuddy-tech-skin {
+  color-scheme: light !important;
+
+  /* shape / elevation tokens (theme-independent) */
+  --wb-radius-sm: 8px;
+  --wb-radius-md: 12px;
+  --wb-radius-lg: 14px;
+  --wb-radius-xl: 16px;
+  --wb-shadow-card: 0 2px 10px rgb(var(--wb-shadow-rgb, 25 118 210) / .10), inset 0 1px 0 rgb(var(--wb-white-rgb, 255 255 255) / .5);
+  --wb-shadow-input: 0 6px 22px rgb(var(--wb-shadow-rgb, 25 118 210) / .14), inset 0 1px 0 rgb(var(--wb-white-rgb, 255 255 255) / .7);
+  --wb-shadow-pop: 0 14px 44px rgb(var(--wb-shadow-rgb, 25 118 210) / .20);
+  --wb-glow-accent: 0 6px 18px rgb(var(--wb-accent-rgb, 25 118 210) / .28);
+
+  /* on-panel tints derived from the palette via color-mix (auto-adapt per theme/mode) */
+  --wb-panel-hover: color-mix(in srgb, var(--wb-panel) 86%, var(--wb-panel-text) 14%);
+  --wb-panel-head: color-mix(in srgb, var(--wb-panel) 88%, var(--wb-panel-text) 12%);
+  --wb-active-fill: color-mix(in srgb, var(--wb-panel) 82%, var(--wb-accent) 18%);
+
+  /* fallback palette = tech-robot / light (overridden inline by the injector) */
+  --wb-bg: #F0F4F8; --wb-panel: #1B2A3D; --wb-panel-2: #243447;
+  --wb-text: #111111; --wb-muted: #6B7B8D; --wb-line: #B0BEC5;
+  --wb-accent: #1976D2; --wb-accent-hover: #1565C0; --wb-accent-soft: #64B5F6;
+  --wb-secondary: #42A5F5; --wb-highlight: #1565C0; --wb-rose-deep: #0D47A1; --wb-gold: #4FC3F7;
+  --wb-white: #FFFFFF; --wb-card-shade: rgba(255, 255, 255, 1); --wb-on-accent: #FFFFFF;
+  --wb-panel-text: #C8D6E5; --wb-panel-text-muted: #8899AA; --wb-panel-text-faint: #6B7B8D;
+  --wb-bg-rgb: 240 244 248; --wb-panel-rgb: 27 42 61; --wb-panel-2-rgb: 36 52 71;
+  --wb-text-rgb: 17 17 17; --wb-muted-rgb: 107 123 141; --wb-accent-rgb: 25 118 210; --wb-white-rgb: 255 255 255;
+  --wb-shadow-rgb: 25 118 210;
+  --wb-wallpaper-opacity: 0.95; --wb-wallpaper-filter: none;
+}
+
+/* ============================================================
+   2. Dark fallback palette (gated by data-wb-shell, not a class)
+   ============================================================ */
+
+html.workbuddy-tech-skin[data-wb-shell="dark"] {
+  color-scheme: dark !important;
+  --wb-bg: #0A1018; --wb-panel: #131D2E; --wb-panel-2: #1C2B40;
+  --wb-text: #E8EDF5; --wb-muted: #7889A0; --wb-line: rgba(100, 150, 200, .20);
+  --wb-accent: #42A5F5; --wb-accent-hover: #64B5F6; --wb-accent-soft: #90CAF9;
+  --wb-secondary: #64B5F6; --wb-highlight: #64B5F6; --wb-rose-deep: #90CAF9; --wb-gold: #4FC3F7;
+  --wb-white: #131D2E; --wb-card-shade: rgba(19, 29, 46, .96); --wb-on-accent: #FFFFFF;
+  --wb-panel-text: #E8EDF5; --wb-panel-text-muted: #7889A0; --wb-panel-text-faint: #7889A0;
+  --wb-bg-rgb: 10 16 24; --wb-panel-rgb: 19 29 46; --wb-panel-2-rgb: 28 43 64;
+  --wb-text-rgb: 232 237 245; --wb-muted-rgb: 120 137 160; --wb-accent-rgb: 66 165 245; --wb-white-rgb: 19 29 46;
+}
+
+/* ============================================================
+   3. Background layers: wallpaper + gated scrim / overlay
+   ============================================================ */
+
+html.workbuddy-tech-skin body {
+  background: transparent !important;
+  color: var(--wb-text) !important;
+  /* generic hover vars the WorkBuddy app consumes */
+  --wb-todo-menu-bg-active: var(--wb-active-fill) !important;
+  --wb-todo-menu-bg-hover: var(--wb-panel-hover) !important;
+  --wb-bg-hover: var(--wb-panel-hover) !important;
+}
+
+html.workbuddy-tech-skin[data-wb-body="solid"] body {
+  background: var(--wb-bg) !important;
+}
+
+html.workbuddy-tech-skin body::before { content: none; }
+
+/* Wallpaper: behind ALL content, non-interactive */
+html.workbuddy-tech-skin body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  background-image: var(--wb-art-url, none);
+  background-size: cover;
+  background-position: var(--wb-art-position, 75% 40%);
+  background-repeat: no-repeat;
+  opacity: var(--wb-wallpaper-opacity, 0.95);
+  filter: var(--wb-wallpaper-filter, none);
+}
+
+/* Decoration pseudo-elements are OFF by default (tech-style: wallpaper shows clean) */
+html.workbuddy-tech-skin .monaco-workbench::before,
+html.workbuddy-tech-skin .monaco-workbench::after,
+html.workbuddy-tech-skin .monaco-workbench .part.panel::before,
+html.workbuddy-tech-skin .monaco-workbench .part.editor::before {
+  content: none !important;
+}
+
+/* Hero scrim (left-readable gradient) — only when the theme opts in.
+   Built from white-rgb/bg-rgb so it tracks the palette + light/dark automatically.
+   Lives on the workbench (z 0/1), below the z-2 parts, so it never covers text. */
+html.workbuddy-tech-skin[data-wb-scrim="on"] .monaco-workbench::before {
+  content: "" !important;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none !important;
+  background: linear-gradient(105deg,
+    rgb(var(--wb-white-rgb) / 1) 0%,
+    rgb(var(--wb-white-rgb) / .98) 28%,
+    rgb(var(--wb-bg-rgb) / .85) 52%,
+    rgb(var(--wb-bg-rgb) / .40) 78%,
+    transparent 100%) !important;
+}
+
+/* Soft wash over the whole workbench — only when the theme opts in */
+html.workbuddy-tech-skin[data-wb-overlay="on"] .monaco-workbench::after {
+  content: "" !important;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none !important;
+  background: rgb(var(--wb-bg-rgb) / .82) !important;
+}
+
+/* ============================================================
+   4. Workbench base
+   ============================================================ */
+
+html.workbuddy-tech-skin .monaco-workbench,
+html.workbuddy-tech-skin .workbench-container,
+html.workbuddy-tech-skin #workbench.parts-editor,
+html.workbuddy-tech-skin .editor-container {
+  background: transparent !important;
+}
+
+html.workbuddy-tech-skin .monaco-workbench,
+html.workbuddy-tech-skin .monaco-workbench .part.editor,
+html.workbuddy-tech-skin .monaco-workbench .part.panel,
+html.workbuddy-tech-skin .monaco-workbench .part.sidebar,
+html.workbuddy-tech-skin .monaco-workbench .part.activitybar {
+  color: var(--wb-text) !important;
+  --cb-text-primary: var(--wb-text) !important;
+  --wb-color-text-primary: var(--wb-text) !important;
+}
+
+/* Content parts sit above the scrim/overlay decoration layers */
+html.workbuddy-tech-skin .monaco-workbench .part.editor,
+html.workbuddy-tech-skin .monaco-workbench .part.sidebar,
+html.workbuddy-tech-skin .monaco-workbench .part.panel,
+html.workbuddy-tech-skin .monaco-workbench .part.activitybar,
+html.workbuddy-tech-skin .monaco-workbench .part.auxiliarybar,
+html.workbuddy-tech-skin .monaco-workbench .part.statusbar,
+html.workbuddy-tech-skin .monaco-workbench .part.titlebar {
+  position: relative;
+  z-index: 2;
+}
+
+/* Main content area: transparent so wallpaper / scrim shows through */
+html.workbuddy-tech-skin .main-content,
+html.workbuddy-tech-skin .main-content--chat,
+html.workbuddy-tech-skin .main-content--welcome,
+html.workbuddy-tech-skin .teams-main-content,
+html.workbuddy-tech-skin ._gridViewItem_48kdk_14,
+html.workbuddy-tech-skin .teams-container {
+  background: transparent !important;
+}
+
+/* ============================================================
+   5. Sidebar — palette-driven panel
+   ============================================================ */
+
+html.workbuddy-tech-skin .conversation-sidebar,
+html.workbuddy-tech-skin .conversation-list {
+  background: var(--wb-panel) !important;
+  color: var(--wb-panel-text) !important;
+}
+
+html.workbuddy-tech-skin .sidebar,
+html.workbuddy-tech-skin .activitybar,
+html.workbuddy-tech-skin .monaco-workbench .part.sidebar,
+html.workbuddy-tech-skin .monaco-workbench .part.activitybar,
+html.workbuddy-tech-skin .monaco-workbench .part.panel,
+html.workbuddy-tech-skin .monaco-workbench .part.auxiliarybar {
+  background: var(--wb-panel) !important;
+  border-color: var(--wb-line) !important;
+  color: var(--wb-panel-text) !important;
+}
+
+html.workbuddy-tech-skin .monaco-workbench .part.activitybar .action-item,
+html.workbuddy-tech-skin .monaco-workbench .part.activitybar .action-label {
+  color: var(--wb-panel-text-muted) !important;
+}
+
+html.workbuddy-tech-skin .monaco-workbench .part.activitybar .action-item.checked .action-label,
+html.workbuddy-tech-skin .monaco-workbench .part.activitybar .action-item:hover .action-label {
+  color: var(--wb-accent-soft) !important;
+}
+
+html.workbuddy-tech-skin .conversation-list *,
+html.workbuddy-tech-skin .conversation-sidebar * {
+  color: var(--wb-panel-text) !important;
+}
+
+html.workbuddy-tech-skin ._title_d0xfh_85,
+html.workbuddy-tech-skin ._time_d0xfh_228,
+html.workbuddy-tech-skin .conversation-section-label-text,
+html.workbuddy-tech-skin .logo-workbuddy-title,
+html.workbuddy-tech-skin .conversation-list-version-badge,
+html.workbuddy-tech-skin .conversation-list-tab-button-sub {
+  color: var(--wb-panel-text) !important;
+}
+
+html.workbuddy-tech-skin .conversation-agent-card [class*="time"]:not([class*="timeWrapper"]):not([class*="timeContainer"]) {
+  color: var(--wb-panel-text-muted) !important;
+}
+
+/* Sidebar footer: the mini-program trigger and the message-center bell are a
+   visual pair — keep them the exact same colour (panel-text) in every theme
+   and mode, instead of dimming the trigger to panel-text-muted. */
+html.workbuddy-tech-skin .msg-center-bell-btn,
+html.workbuddy-tech-skin .user-menu-trigger-miniprogram {
+  color: var(--wb-panel-text) !important;
+}
+
+html.workbuddy-tech-skin .conversation-agent-card [class*="title"]:not([class*="titleInput"]):not([class*="titlePrefix"]):not([class*="titleTag"]) {
+  color: var(--wb-panel-text) !important;
+}
+
+html.workbuddy-tech-skin .conversation-section-label-text {
+  color: var(--wb-panel-text-muted) !important;
+}
+
+html.workbuddy-tech-skin .conversation-sidebar,
+html.workbuddy-tech-skin .conversation-list {
+  --cb-text-primary: var(--wb-panel-text) !important;
+  --cb-text-secondary: var(--wb-panel-text-muted) !important;
+  --cb-text-tertiary: var(--wb-panel-text-faint) !important;
+  --wb-color-text-primary: var(--wb-panel-text) !important;
+  --wb-color-text-secondary: var(--wb-panel-text-muted) !important;
+  --wb-color-text-tertiary: var(--wb-panel-text-faint) !important;
+  --wb-todo-menu-text-default: var(--wb-panel-text) !important;
+  --wb-icon-primary: var(--wb-panel-text) !important;
+  --wb-icon-secondary: var(--wb-panel-text-muted) !important;
+  --wb-todo-menu-bg-active: var(--wb-active-fill) !important;
+}
+
+/* Sidebar selected list row — subtle translucent fill + left accent bar (UI polish) */
+html.workbuddy-tech-skin .conversation-item--active,
+html.workbuddy-tech-skin .conversation-item.active {
+  background: var(--wb-active-fill) !important;
+  box-shadow: inset 3px 0 0 var(--wb-accent) !important;
+  color: var(--wb-panel-text) !important;
+  border-radius: var(--wb-radius-sm) !important;
+}
+
+html.workbuddy-tech-skin .conversation-item--active *,
+html.workbuddy-tech-skin .conversation-item.active * {
+  color: var(--wb-panel-text) !important;
+}
+
+/* Sidebar selected tab / pill — solid accent */
+html.workbuddy-tech-skin .conversation-list-tab-button--active,
+html.workbuddy-tech-skin .conversation-list-tab-button-box.active,
+html.workbuddy-tech-skin .conversation-list-tab-row.active,
+html.workbuddy-tech-skin [class*=active].conversation-list-tab-button,
+html.workbuddy-tech-skin [class*=active].conversation-list-tab-button-box {
+  background: var(--wb-accent) !important;
+  color: var(--wb-on-accent) !important;
+  border-radius: var(--wb-radius-sm) !important;
+}
+
+html.workbuddy-tech-skin .conversation-list-tab-button--active *,
+html.workbuddy-tech-skin .conversation-list-tab-button-box.active *,
+html.workbuddy-tech-skin .conversation-list-tab-row.active *,
+html.workbuddy-tech-skin [class*=active].conversation-list-tab-button *,
+html.workbuddy-tech-skin [class*=active].conversation-list-tab-button-box * {
+  color: var(--wb-on-accent) !important;
+}
+
+/* Sidebar hover */
+html.workbuddy-tech-skin .conversation-item:hover,
+html.workbuddy-tech-skin .conversation-list-tab-button-box:hover,
+html.workbuddy-tech-skin .collapsible-section-header:hover,
+html.workbuddy-tech-skin .conversation-section-compact-btn:hover {
+  background: var(--wb-panel-hover) !important;
+}
+
+/* Sidebar collapsible header & selected cards */
+html.workbuddy-tech-skin .collapsible-section-header {
+  background: var(--wb-panel-head) !important;
+}
+
+html.workbuddy-tech-skin .conversation-agent-card[class*="selected"],
+html.workbuddy-tech-skin .conversation-section[class*="selected"],
+html.workbuddy-tech-skin .collapsible-section[class*="selected"],
+html.workbuddy-tech-skin [class*=collapsible][class*="selected"] {
+  background: var(--wb-panel-head) !important;
+}
+
+/* Sidebar primary buttons / active scene pill */
+html.workbuddy-tech-skin .conversation-list-topbar .cb-button--primary,
+html.workbuddy-tech-skin .conversation-list-topbar .wb-button--primary,
+html.workbuddy-tech-skin .wb-scene-tabs__pill--active {
+  background: var(--wb-accent) !important;
+  color: var(--wb-on-accent) !important;
+}
+
+/* ============================================================
+   6. List / tree (Monaco)
+   ============================================================ */
+
+html.workbuddy-tech-skin .monaco-list .monaco-list-row,
+html.workbuddy-tech-skin .monaco-tree .monaco-tree-row {
+  color: var(--wb-panel-text) !important;
+}
+
+html.workbuddy-tech-skin .monaco-list .monaco-list-row:hover,
+html.workbuddy-tech-skin .monaco-tree .monaco-tree-row:hover {
+  background: var(--wb-panel-hover) !important;
+}
+
+html.workbuddy-tech-skin .monaco-list .monaco-list-row.selected,
+html.workbuddy-tech-skin .monaco-tree .monaco-tree-row.selected {
+  background: var(--wb-accent) !important;
+  color: var(--wb-on-accent) !important;
+}
+
+/* ============================================================
+   7. Title bar & tabs
+   ============================================================ */
+
+html.workbuddy-tech-skin .monaco-workbench .part.titlebar,
+html.workbuddy-tech-skin .tabs-container,
+html.workbuddy-tech-skin .monaco-workbench .part.editor > .content .editor-group-container > .title,
+html.workbuddy-tech-skin .monaco-editor .overflow-guard > .margin,
+html.workbuddy-tech-skin .monaco-editor .overflow-guard > .monaco-scrollable-element {
+  background: transparent !important;
+  color: var(--wb-text) !important;
+}
+
+html.workbuddy-tech-skin .tab.active,
+html.workbuddy-tech-skin .monaco-workbench .part.editor > .content .editor-group-container > .title .tabs-container > .tab.active,
+html.workbuddy-tech-skin .monaco-workbench .part.editor > .content .editor-group-container > .title .tabs-container > .tab.active:hover {
+  background: rgb(var(--wb-panel-2-rgb) / .95) !important;
+  border-bottom: 2px solid var(--wb-accent) !important;
+  color: var(--wb-text) !important;
+}
+
+html.workbuddy-tech-skin .tab,
+html.workbuddy-tech-skin .monaco-workbench .part.editor > .content .editor-group-container > .title .tabs-container > .tab {
+  background: rgb(var(--wb-panel-rgb) / .72) !important;
+  color: var(--wb-muted) !important;
+}
+
+/* ============================================================
+   8. Input surfaces (Monaco / generic)
+   ============================================================ */
+
+html.workbuddy-tech-skin .monaco-inputbox,
+html.workbuddy-tech-skin .inputarea,
+html.workbuddy-tech-skin .monaco-workbench .part.editor > .content .editor-group-container > .editor-instance textarea,
+html.workbuddy-tech-skin .chat-input-container,
+html.workbuddy-tech-skin .interactive-session-editor .input-container,
+html.workbuddy-tech-skin .chat-input-editor,
+html.workbuddy-tech-skin .interactive-input-compact,
+html.workbuddy-tech-skin .interactive-session-editor .input-and-side-toolbar,
+html.workbuddy-tech-skin .chat-input-part,
+html.workbuddy-tech-skin .chat-input-part > *,
+html.workbuddy-tech-skin .chat-input-part .monaco-editor,
+html.workbuddy-tech-skin .chat-input-part .monaco-editor-background,
+html.workbuddy-tech-skin .chat-input-part .monaco-editor .margin,
+html.workbuddy-tech-skin .chat-input-part .monaco-editor .overflow-guard,
+html.workbuddy-tech-skin .inline-chat-input,
+html.workbuddy-tech-skin .inline-chat-input .monaco-editor,
+html.workbuddy-tech-skin .chat-input-toolbar,
+html.workbuddy-tech-skin .chat-input-toolbar-container,
+html.workbuddy-tech-skin .chat-input-side-toolbar,
+html.workbuddy-tech-skin .chat-attachment-view {
+  background: var(--wb-white) !important;
+  border-color: var(--wb-line) !important;
+  color: var(--wb-text) !important;
+  border-radius: var(--wb-radius-md) !important;
+  box-shadow: var(--wb-shadow-input) !important;
+  backdrop-filter: none !important;
+}
+
+html.workbuddy-tech-skin .chat-input-part .monaco-editor,
+html.workbuddy-tech-skin .chat-input-part .monaco-editor-background,
+html.workbuddy-tech-skin .chat-input-part .monaco-editor .margin,
+html.workbuddy-tech-skin .chat-input-part .monaco-editor .overflow-guard > .margin,
+html.workbuddy-tech-skin .interactive-session-editor .input-container .monaco-editor,
+html.workbuddy-tech-skin .interactive-session-editor .input-container .monaco-editor-background {
+  background: var(--wb-white) !important;
+}
+
+html.workbuddy-tech-skin .chat-input-part,
+html.workbuddy-tech-skin .interactive-session-editor .input-container,
+html.workbuddy-tech-skin .chat-input-container {
+  border: 1px solid var(--wb-line) !important;
+  padding: 6px 8px !important;
+  box-shadow: var(--wb-shadow-input) !important;
+}
+
+html.workbuddy-tech-skin .monaco-inputbox .placeholder,
+html.workbuddy-tech-skin .inputarea .placeholder,
+html.workbuddy-tech-skin .chat-input-editor .placeholder {
+  color: var(--wb-muted) !important;
+}
+
+/* ============================================================
+   9. Chat messages
+   ============================================================ */
+
+html.workbuddy-tech-skin .interactive-session-editor,
+html.workbuddy-tech-skin .chat-view,
+html.workbuddy-tech-skin .chat-widget,
+html.workbuddy-tech-skin .chat-message-list,
+html.workbuddy-tech-skin .chat-response-list-view,
+html.workbuddy-tech-skin .interactive-list,
+html.workbuddy-tech-skin .chat-message-list .chat-message-content,
+html.workbuddy-tech-skin .chat-message-list .chat-message .value,
+html.workbuddy-tech-skin .chat-message-list .chat-item-container {
+  background: transparent !important;
+}
+
+html.workbuddy-tech-skin .chat-message-list .chat-message,
+html.workbuddy-tech-skin .chat-message-list .chat-response-message,
+html.workbuddy-tech-skin .chat-message-list .chat-request-message,
+html.workbuddy-tech-skin .interactive-item .monaco-tl-row,
+html.workbuddy-tech-skin .interactive-item .monaco-tl-contents,
+html.workbuddy-tech-skin .interactive-response {
+  background: var(--wb-card-shade) !important;
+  border-radius: var(--wb-radius-md) !important;
+  padding: 10px 14px !important;
+  margin: 6px 0 !important;
+  border: 1px solid var(--wb-line) !important;
+  box-shadow: var(--wb-shadow-card) !important;
+  color: var(--wb-text) !important;
+}
+
+html.workbuddy-tech-skin ._userMessageText_14nyt_153,
+html.workbuddy-tech-skin ._userMessageBubble_cko0t_8,
+html.workbuddy-tech-skin ._userMessage_14nyt_149,
+html.workbuddy-tech-skin ._editable_5t975_1,
+html.workbuddy-tech-skin .phrase-content-wrapper,
+html.workbuddy-tech-skin ._text_6y1rh_54,
+html.workbuddy-tech-skin [class*=_userMessage] *,
+html.workbuddy-tech-skin [class*=_assistantMessage] *,
+html.workbuddy-tech-skin [class*=_responseMessage] * {
+  color: var(--wb-text) !important;
+}
+
+html.workbuddy-tech-skin ._userMessageBubble_cko0t_8,
+html.workbuddy-tech-skin ._userMessageText_14nyt_153 {
+  background: var(--wb-white) !important;
+}
+
+/* ============================================================
+   10. Buttons
+   ============================================================ */
+
+html.workbuddy-tech-skin .monaco-button,
+html.workbuddy-tech-skin .monaco-workbench .monaco-button,
+html.workbuddy-tech-skin .action-button {
+  background: var(--wb-accent) !important;
+  color: var(--wb-on-accent) !important;
+  border-radius: var(--wb-radius-md) !important;
+  border: 1px solid var(--wb-accent) !important;
+  box-shadow: var(--wb-glow-accent) !important;
+  font-weight: 500 !important;
+}
+
+html.workbuddy-tech-skin .monaco-button:hover {
+  background: var(--wb-accent-hover) !important;
+  border-color: var(--wb-accent-hover) !important;
+}
+
+html.workbuddy-tech-skin .monaco-button.secondary,
+html.workbuddy-tech-skin .monaco-workbench .monaco-button.secondary,
+html.workbuddy-tech-skin .action-button.secondary {
+  background: var(--wb-panel) !important;
+  color: var(--wb-panel-text) !important;
+  border: 1px solid var(--wb-line) !important;
+  box-shadow: none !important;
+}
+
+html.workbuddy-tech-skin .monaco-button.secondary:hover {
+  background: var(--wb-panel-2) !important;
+  color: var(--wb-accent-soft) !important;
+  border-color: var(--wb-accent-soft) !important;
+}
+
+/* ============================================================
+   11. Scrollbars, status bar, quick input, misc
+   ============================================================ */
+
+html.workbuddy-tech-skin .monaco-scrollable-element .scrollbar .slider {
+  background: rgb(var(--wb-accent-rgb) / .34) !important;
+  border-radius: 4px !important;
+}
+
+html.workbuddy-tech-skin .monaco-scrollable-element .scrollbar .slider:hover {
+  background: rgb(var(--wb-accent-rgb) / .54) !important;
+}
+
+html.workbuddy-tech-skin .monaco-workbench .part.statusbar,
+html.workbuddy-tech-skin .statusbar {
+  background: rgb(var(--wb-panel-2-rgb) / .98) !important;
+  border-top: 1px solid var(--wb-line) !important;
+  color: var(--wb-muted) !important;
+}
+
+html.workbuddy-tech-skin .quick-input-widget,
+html.workbuddy-tech-skin .monaco-workbench .quick-input-widget {
+  background: var(--wb-white) !important;
+  border: 1px solid var(--wb-line) !important;
+  box-shadow: var(--wb-shadow-pop) !important;
+  border-radius: var(--wb-radius-xl) !important;
+  backdrop-filter: blur(14px) !important;
+  color: var(--wb-text) !important;
+}
+
+html.workbuddy-tech-skin .monaco-sash,
+html.workbuddy-tech-skin .split-view-view {
+  background: transparent !important;
+}
+
+html.workbuddy-tech-skin .monaco-workbench .notifications-list-container,
+html.workbuddy-tech-skin .notifications-toasts {
+  z-index: 100 !important;
+}
+
+html.workbuddy-tech-skin .monaco-editor .selected-text,
+html.workbuddy-tech-skin .monaco-editor .focus-mode {
+  background: rgb(var(--wb-accent-rgb) / .20) !important;
+}
+
+html.workbuddy-tech-skin .chat-message-list a,
+html.workbuddy-tech-skin .interactive-response a,
+html.workbuddy-tech-skin .monaco-workbench a {
+  color: var(--wb-rose-deep) !important;
+  text-decoration: underline;
+}
+
+html.workbuddy-tech-skin .chat-message-list a:hover,
+html.workbuddy-tech-skin .interactive-response a:hover,
+html.workbuddy-tech-skin .monaco-workbench a:hover {
+  color: var(--wb-accent) !important;
+}
+
+/* ============================================================
+   12. WorkBuddy-specific input area
+   ============================================================ */
+
+html.workbuddy-tech-skin ._contentWrapper_pf4c4_39 {
+  z-index: 2 !important;
+  background: var(--wb-white) !important;
+  border-radius: var(--wb-radius-lg) !important;
+}
+
+html.workbuddy-tech-skin ._content_pf4c4_7,
+html.workbuddy-tech-skin .wb-home-composer__input-slot,
+html.workbuddy-tech-skin ._editable_5t975_1,
+html.workbuddy-tech-skin ._mainArea_pf4c4_71 {
+  background: var(--wb-white) !important;
+}
+
+html.workbuddy-tech-skin [class*=_aiDisclaimer] {
+  color: var(--wb-muted) !important;
+  background: transparent !important;
+}
+
+/* ============================================================
+   13. Dark-mode structural override (palette itself needs none —
+       it is data-driven; only the no-scrim content gradient is structural)
+   ============================================================ */
+
+/* When a theme shows the wallpaper clean (scrim off), give the chat column a
+   panel-tinted wash in dark mode so text stays readable on the right side. */
+html.workbuddy-tech-skin[data-wb-shell="dark"][data-wb-scrim="off"] .main-content,
+html.workbuddy-tech-skin[data-wb-shell="dark"][data-wb-scrim="off"] .main-content--chat,
+html.workbuddy-tech-skin[data-wb-shell="dark"][data-wb-scrim="off"] .main-content--welcome {
+  background: linear-gradient(to right,
+    rgb(var(--wb-panel-rgb) / .95) 0%,
+    rgb(var(--wb-panel-rgb) / .60) 100%) !important;
+}
+
+html.workbuddy-tech-skin .teams-main-content,
+html.workbuddy-tech-skin ._gridViewItem_48kdk_14,
+html.workbuddy-tech-skin .teams-container {
+  background: transparent !important;
+}
